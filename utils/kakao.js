@@ -1,11 +1,25 @@
-// utils/kakao.js
+const KAKAO_REST_API_KEY = process.env.EXPO_PUBLIC_KAKAO_REST_API_KEY;
+
 export const searchAddressToCoords = async (address) => {
-  const res = await fetch(`https://dapi.kakao.com/v2/local/search/address.json?query=${address}`, {
-    headers: {
-      Authorization: `4af76c7daf177fa9e40c696977556c39`, // 여기에 키 넣기
-    },
-  });
+  if (!KAKAO_REST_API_KEY) {
+    throw new Error("EXPO_PUBLIC_KAKAO_REST_API_KEY is not configured.");
+  }
+
+  const query = encodeURIComponent(address);
+  const res = await fetch(
+    `https://dapi.kakao.com/v2/local/search/address.json?query=${query}`,
+    {
+      headers: {
+        Authorization: `KakaoAK ${KAKAO_REST_API_KEY}`,
+      },
+    }
+  );
+
   const json = await res.json();
+  if (!json.documents?.length) {
+    throw new Error("No Kakao address result found.");
+  }
+
   const { x, y } = json.documents[0];
   return { latitude: parseFloat(y), longitude: parseFloat(x) };
 };

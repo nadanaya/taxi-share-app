@@ -4,7 +4,7 @@ import { WebView } from 'react-native-webview';
 const KakaoMapScreen = () => {
   return (
     <WebView
-      source={{ uri: 'https://nadanaya.github.io/kakao-map/kakaomap.html' }}
+      source={{ uri: 'https://nadanaya.github.io/kakao-map/kakaoMap.html' }}
       style={{ flex: 1 }}
     />
   );

@@ -10,6 +10,8 @@ import {
 import MapView, { Marker } from 'react-native-maps';
 import axios from 'axios';
 
+const kakaoApiKey = process.env.EXPO_PUBLIC_KAKAO_REST_API_KEY;
+
 export default function RideScreen() {
   const [origin, setOrigin] = useState(null);
   const [destination, setDestination] = useState(null);
@@ -17,16 +19,15 @@ export default function RideScreen() {
   const [duration, setDuration] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const KAKAO_API_KEY = '4af76c7daf177fa9e40c696977556c39';
-
   const handleMapPress = async (event) => {
     const { latitude, longitude } = event.nativeEvent.coordinate;
 
     if (!origin) {
       setOrigin({ latitude, longitude });
     } else if (!destination) {
-      setDestination({ latitude, longitude });
-      await calculateRoute(origin, { latitude, longitude });
+      const nextDestination = { latitude, longitude };
+      setDestination(nextDestination);
+      await calculateRoute(origin, nextDestination);
     } else {
       setOrigin({ latitude, longitude });
       setDestination(null);
@@ -36,25 +37,30 @@ export default function RideScreen() {
   };
 
   const calculateRoute = async (start, end) => {
+    if (!kakaoApiKey) {
+      Alert.alert('Configuration required', 'Set EXPO_PUBLIC_KAKAO_REST_API_KEY in your local .env file.');
+      return;
+    }
+
     setLoading(true);
     try {
       const url = `https://apis-navi.kakaomobility.com/v1/directions?origin=${start.longitude},${start.latitude}&destination=${end.longitude},${end.latitude}`;
       const res = await axios.get(url, {
         headers: {
-          Authorization: `KakaoAK ${KAKAO_API_KEY}`,
+          Authorization: `KakaoAK ${kakaoApiKey}`,
         },
       });
 
       const summary = res.data.routes[0]?.summary;
       if (summary) {
-        setDistance((summary.distance / 1000).toFixed(2)); // km
-        setDuration((summary.duration / 60).toFixed(1)); // 분
+        setDistance((summary.distance / 1000).toFixed(2));
+        setDuration((summary.duration / 60).toFixed(1));
       } else {
-        Alert.alert('경로 없음', '경로 정보를 찾을 수 없습니다.');
+        Alert.alert('No route found', 'Kakao route information was not available.');
       }
     } catch (error) {
       console.error(error);
-      Alert.alert('거리 계산 실패', '카카오 경로 정보를 불러올 수 없습니다.');
+      Alert.alert('Route calculation failed', 'Could not load Kakao route information.');
     } finally {
       setLoading(false);
     }
@@ -72,33 +78,33 @@ export default function RideScreen() {
         }}
         onPress={handleMapPress}
       >
-        {origin && <Marker coordinate={origin} title="출발지" pinColor="green" />}
-        {destination && <Marker coordinate={destination} title="도착지" pinColor="red" />}
+        {origin && <Marker coordinate={origin} title="Origin" pinColor="green" />}
+        {destination && <Marker coordinate={destination} title="Destination" pinColor="red" />}
       </MapView>
 
       <View style={styles.infoBox}>
-        {!origin && <Text>🟢 지도를 눌러 출발지를 선택하세요</Text>}
-        {origin && !destination && <Text>🔴 도착지를 선택하세요</Text>}
+        {!origin && <Text>Tap the map to choose an origin.</Text>}
+        {origin && !destination && <Text>Tap the map to choose a destination.</Text>}
         {origin && destination && (
           <View>
             <Text>
-              출발지: {origin.latitude.toFixed(4)}, {origin.longitude.toFixed(4)}
+              Origin: {origin.latitude.toFixed(4)}, {origin.longitude.toFixed(4)}
             </Text>
             <Text>
-              도착지: {destination.latitude.toFixed(4)}, {destination.longitude.toFixed(4)}
+              Destination: {destination.latitude.toFixed(4)}, {destination.longitude.toFixed(4)}
             </Text>
             {loading ? (
               <ActivityIndicator size="small" color="#000" />
             ) : (
               <View>
-                {distance && <Text>📍 거리: {distance} km</Text>}
-                {duration && <Text>⏱️ 예상 소요시간: {duration}분</Text>}
+                {distance && <Text>Distance: {distance} km</Text>}
+                {duration && <Text>Estimated time: {duration} min</Text>}
               </View>
             )}
           </View>
         )}
         <Button
-          title="초기화"
+          title="Reset"
           onPress={() => {
             setOrigin(null);
             setDestination(null);

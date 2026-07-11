@@ -39,6 +39,12 @@ npm install
 npm run start
 ```
 
+Create a local `.env` file:
+
+```bash
+EXPO_PUBLIC_KAKAO_REST_API_KEY=your_kakao_rest_api_key
+```
+
 Run on web:
 
 ```bash
@@ -47,4 +53,4 @@ npm run web
 
 ## Environment Notes
 
-Keep Kakao REST API keys outside public source code when moving beyond prototype/demo use. For production, load keys from Expo environment variables or a backend proxy.
+Kakao keys are intentionally not committed. For production, prefer a backend proxy for REST API calls that should not expose credentials to clients.
