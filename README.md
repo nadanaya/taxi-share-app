@@ -43,7 +43,15 @@ Create a local `.env` file:
 
 ```bash
 EXPO_PUBLIC_KAKAO_REST_API_KEY=your_kakao_rest_api_key
+EXPO_PUBLIC_KAKAO_JS_KEY=your_kakao_javascript_key
 ```
+
+`EXPO_PUBLIC_KAKAO_JS_KEY` is passed as the `appkey` query param to the hosted
+`kakaoMap.html` page (served via GitHub Pages at
+`https://nadanaya.github.io/taxi-share-app/kakaoMap.html`). It's a Kakao
+JavaScript key, which is meant to be used client-side and should be
+domain-restricted in the Kakao Developers console — unlike the REST key
+above, it isn't a secret in the same sense.
 
 Run on web:
 
