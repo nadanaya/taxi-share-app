@@ -1,35 +1,39 @@
-import React from "react";
-import { Platform } from "react-native";
-import { NavigationContainer } from "@react-navigation/native";
-import { createStackNavigator } from "@react-navigation/stack";
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createStackNavigator } from '@react-navigation/stack';
 
-import HomeScreen from "./screens/HomeScreen";
-import SearchScreen from "./screens/SearchScreen";
-import MatchScreen from "./screens/MatchScreen";
-import ChatCreateScreen from "./screens/ChatCreateScreen";
-import RideScreen from "./screens/RideScreen";
-
-// KakaoMapScreen은 웹에서 오류가 날 수 있으므로 조건부 처리
-let KakaoMapScreen;
-if (Platform.OS !== "web") {
-  KakaoMapScreen = require("./screens/KakaoMapScreen").default;
-}
+import { AppProvider } from './context/AppContext';
+import LoginScreen from './screens/LoginScreen';
+import HomeScreen from './screens/HomeScreen';
+import SearchScreen from './screens/SearchScreen';
+import MatchScreen from './screens/MatchScreen';
+import ChatCreateScreen from './screens/ChatCreateScreen';
+import RideScreen from './screens/RideScreen';
+import CreateRoomScreen from './screens/CreateRoomScreen';
 
 const Stack = createStackNavigator();
 
 export default function App() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home">
-        <Stack.Screen name="Home" component={HomeScreen} options={{ title: "홈" }} />
-        <Stack.Screen name="Search" component={SearchScreen} options={{ title: "동승자 검색" }} />
-        <Stack.Screen name="Match" component={MatchScreen} options={{ title: "매칭 결과" }} />
-        <Stack.Screen name="ChatCreate" component={ChatCreateScreen} options={{ title: "오픈채팅 생성" }} />
-        <Stack.Screen name="Ride" component={RideScreen} options={{ title: "동승 중" }} />
-        {Platform.OS !== "web" && KakaoMapScreen && (
-          <Stack.Screen name="KakaoMap" component={KakaoMapScreen} options={{ title: "카카오 지도" }} />
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
+    <AppProvider>
+      <NavigationContainer>
+        <Stack.Navigator
+          initialRouteName="Login"
+          screenOptions={{
+            headerStyle: { backgroundColor: '#143d59' },
+            headerTintColor: '#fff',
+            headerTitleStyle: { fontWeight: '700' },
+          }}
+        >
+          <Stack.Screen name="Login" component={LoginScreen} options={{ title: '명지대 택시쉐어' }} />
+          <Stack.Screen name="Home" component={HomeScreen} options={{ title: '동승 모집' }} />
+          <Stack.Screen name="Search" component={SearchScreen} options={{ title: '동승 검색' }} />
+          <Stack.Screen name="Match" component={MatchScreen} options={{ title: '모집중인 방' }} />
+          <Stack.Screen name="CreateRoom" component={CreateRoomScreen} options={{ title: '방 만들기' }} />
+          <Stack.Screen name="ChatCreate" component={ChatCreateScreen} options={{ title: '동승 채팅' }} />
+          <Stack.Screen name="Ride" component={RideScreen} options={{ title: '동승중' }} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </AppProvider>
   );
 }
